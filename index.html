@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Suez+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1a2a);--ink:light-dark(#14202e,#e8eef6);--mute:light-dark(#5b6878,#9fb0c4);
@@ -31,7 +31,8 @@ button{cursor:pointer}
 <style>
 header{background:var(--main);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font:900 clamp(28px,6vw,44px)/1.05 "Frank Ruhl Libre",serif;margin:0;flex:1}
+h1{font:400 clamp(28px,6vw,46px)/1.1 "Suez One","Frank Ruhl Libre",serif;margin:0;flex:1}
+.logo{width:clamp(56px,12vw,84px);height:auto;flex:none;border-radius:50%}
 .stat{color:#c8d6e8;font-size:14px;margin:6px 0 14px}
 .upbtn{background:var(--acc);color:#1b1407;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
 .search{display:flex;gap:8px}
@@ -42,7 +43,7 @@ h1{font:900 clamp(28px,6vw,44px)/1.05 "Frank Ruhl Libre",serif;margin:0;flex:1}
 </style>
 <header>
 <div class="wrap">
-<div class="top"><h1>שיעורי הרב דוד טורנר</h1><button class="upbtn" id="openUp">העלאת שיעור</button></div>
+<div class="top"><img class="logo" src="logo-256.png" alt="" width="84" height="84"><h1>שיעורי הרב דוד טורנר</h1><button class="upbtn" id="openUp">העלאת שיעור</button></div>
 <div class="stat" id="stat">טוען את רשימת השיעורים…</div>
 <div class="search"><input id="q" type="search" placeholder="חיפוש שיעור, ספר, נושא, מקום או שנה…" autocomplete="off"></div>
 <div class="tabs" id="tabs">
