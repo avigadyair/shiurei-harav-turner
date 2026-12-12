@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שיעורי הרב דוד טורנר</title>
+<meta name="description" content="מאגר שיעורי הרב דוד טורנר – שמע ו-PDF, לפי נושאים, עם חיפוש ונגן.">
+<meta name="theme-color" content="#16365c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1a2a);--ink:light-dark(#14202e,#e8eef6);--mute:light-dark(#5b6878,#9fb0c4);
+--main:light-dark(#16365c,#16365c);--soft:light-dark(#e9f0f8,#17283d);--line:light-dark(#dfe6ee,#243850);
+--acc:light-dark(#b8862b,#d9a84a);--card:light-dark(#fff,#132235)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--main);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:900 clamp(28px,6vw,44px)/1.05 "Frank Ruhl Libre",serif;margin:0;flex:1}
+.stat{color:#c8d6e8;font-size:14px;margin:6px 0 14px}
+.upbtn{background:var(--acc);color:#1b1407;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.search{display:flex;gap:8px}
+.search input{flex:1;font-size:17px;padding:12px 16px;border-radius:12px;border:0;background:#fff;color:#14202e;min-height:48px}
+.tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.tabs button{background:#ffffff1f;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--main);font-weight:700}
+</style>
+<header>
+<div class="wrap">
+<div class="top"><h1>שיעורי הרב דוד טורנר</h1><button class="upbtn" id="openUp">העלאת שיעור</button></div>
+<div class="stat" id="stat">טוען את רשימת השיעורים…</div>
+<div class="search"><input id="q" type="search" placeholder="חיפוש שיעור, ספר, נושא, מקום או שנה…" autocomplete="off"></div>
+<div class="tabs" id="tabs">
+<button data-t="all" aria-pressed="true">הכול</button>
+<button data-t="audio" aria-pressed="false">שמע</button>
+<button data-t="pdf" aria-pressed="false">PDF</button>
+<button data-t="video" aria-pressed="false">וידאו</button>
+<button data-t="fav" aria-pressed="false">מועדפים</button>
+<button data-t="recent" aria-pressed="false">האזנתי לאחרונה</button>
+</div>
+</div>
+</header>
+
+<style>
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:16px 0 8px;font-size:15px}
+.crumbs button{background:none;border:0;color:var(--main);padding:4px 2px;font-weight:600}
+:root[data-theme=dark] .crumbs button{color:#9cc2ee}
+@media (prefers-color-scheme:dark){.crumbs button{color:#9cc2ee}}
+.crumbs span{color:var(--mute)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:16px}
+.cat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:start;min-height:64px;display:flex;flex-direction:column;justify-content:space-between}
+.cat b{font-size:16px;line-height:1.25}
+.cat small{color:var(--mute)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.bar select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
+</style>
+<main class="wrap">
+<nav class="crumbs" id="crumbs"></nav>
+<div class="cats" id="cats"></div>
+<div class="bar"><span id="count"></span>
+<label>מיון: <select id="sort"><option value="name">לפי שם</option><option value="new">החדשים קודם</option><option value="old">הישנים קודם</option></select></label></div>
+
+<style>
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--main);color:#fff;display:grid;place-items:center}
+.play.pdf{background:var(--acc);color:#1b1407;font-size:12px;font-weight:700}
+.play svg{width:18px;height:18px;fill:currentColor}
+.item.on .play{background:var(--acc);color:#1b1407}
+.meta{flex:1}
+.ttl{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.sub button{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:13px}
+.star{flex:none;background:none;border:0;width:40px;height:44px;font-size:22px;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--acc)}
+.more{display:block;margin:16px auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 22px;min-height:44px;font-weight:600}
+.empty{padding:30px 0;color:var(--mute);text-align:center}
+</style>
+<ul class="list" id="list"></ul>
+<button class="more" id="more" hidden>עוד שיעורים</button>
+<div class="empty" id="empty" hidden>לא נמצאו שיעורים</div>
+</main>
+
+<style>
+.player{position:fixed;inset-inline:0;bottom:0;background:var(--main);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0003;z-index:5}
+.player[hidden]{display:none}
+.pt{font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps{font-size:12px;color:#c8d6e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.prow input[type=range]{flex:1;accent-color:var(--acc)}
+.tm{font-size:12px;color:#c8d6e8;font-variant-numeric:tabular-nums;width:48px;text-align:center}
+.pc{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
+.pc button{background:#ffffff1f;border:0;color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 10px;font-weight:700}
+.pc .big{background:#fff;color:var(--main);width:54px;height:54px;min-width:54px}
+.pc svg{width:20px;height:20px;fill:currentColor}
+</style>
+<section class="player" id="player" hidden>
+<div class="wrap">
+<div class="pt" id="pT"></div><div class="ps" id="pS"></div>
+<div class="prow"><span class="tm" id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="מיקום בשיעור"><span class="tm" id="dur">0:00</span></div>
+<div class="pc">
+<button id="speed" aria-label="מהירות">1×</button>
+<button id="fwd" aria-label="קדימה 30 שניות">‎+30</button>
+<button class="big" id="pp" aria-label="נגן/השהה"></button>
+<button id="back" aria-label="אחורה 15 שניות">‎−15</button>
+<button id="dl" aria-label="הורדה">הורדה</button>
+</div>
+</div>
+<audio id="au" preload="metadata"></audio>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:20px}
+.dlg h2{font:900 26px/1.1 "Frank Ruhl Libre",serif;margin:0 0 12px}
+.dlg label{display:block;margin:12px 0 4px;font-weight:600}
+.dlg input,.dlg select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.dlg .row{display:flex;gap:8px;margin-top:18px}
+.dlg .row button{flex:1;min-height:46px;border-radius:10px;border:0;font-weight:700}
+.go{background:var(--main);color:#fff}.no{background:var(--soft)}
+.msg{margin-top:12px;font-size:14px;min-height:20px}
+progress{width:100%;height:10px;margin-top:10px}
+.hint{font-size:13px;color:var(--mute)}
+</style>
+<dialog id="up"><form class="dlg" id="upForm">
+<h2>העלאת שיעור</h2>
+<label for="code">קוד העלאה</label>
+<input id="code" type="password" autocomplete="off" required>
+<label for="folder">לאיזו תיקייה</label>
+<select id="folder"></select>
+<label for="newf">תת־תיקייה חדשה (לא חובה)</label>
+<input id="newf" placeholder="למשל: תשפ״ז">
+<label for="file">קבצים (שמע, PDF, וידאו)</label>
+<input id="file" type="file" multiple accept="audio/*,video/*,application/pdf" required>
+<div class="hint">עד 35MB לקובץ. השם שיוצג באתר הוא שם הקובץ, אז כדאי לתת שם ברור: נושא, מקום ותאריך.</div>
+<progress id="prog" value="0" max="100" hidden></progress>
+<div class="msg" id="upMsg"></div>
+<div class="row"><button type="submit" class="go" id="upGo">העלאה</button><button type="button" class="no" id="upClose">סגירה</button></div>
+</form></dialog>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbzXIeSMNeJ9lcZy5m3BEeE_j2RhbHQCdoIENCWnduLyEO3M4O49h9_OiCS-uDBiLkYs/exec';
+const PAGE=60;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>String(s).toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[''`"״׳]/g,'').replace(/[_\-.,()]/g,' ').replace(/\s+/g,' ').trim();
+const ICON_PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
+const ICON_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+
+let DB={files:[],folders:[]},path=[],type='all',shown=PAGE,q='',cur=null;
+let favs=store.get('favs',[]),recent=store.get('recent',[]),pos=store.get('pos',{});
+
+const title=f=>f.name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/^הרב דוד טורנר[\s,\-–]*/,'').replace(/_|''/g,'"');
+const fmtT=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const mb=b=>b?(b/1048576).toFixed(b<1048576*10?1:0)+'MB':'';
+const src=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+const view=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
+
+function prep(db){
+  db.files.forEach(f=>{f.t=title(f);f.k=norm(f.t+' '+f.path.join(' '))});
+  db.folders.sort((a,b)=>a.path.join('/').localeCompare(b.path.join('/'),'he'));
+  return db;
+}
+function load(){
+  const c=store.get('idx',null);
+  if(c){DB=prep(c);render()}
+  fetch(API+'?action=index',{credentials:'omit'}).then(r=>r.json()).then(j=>{if(!j.files)return;store.set('idx',j);DB=prep(j);render();fillFolders()}).catch(()=>{if(!c)$('stat').textContent='לא ניתן לטעון כרגע. בדקו את החיבור לאינטרנט.'});
+}
+
+function under(f){for(let i=0;i<path.length;i++)if(f.path[i]!==path[i])return false;return true}
+function pick(){
+  let L;
+  if(type==='fav')L=favs.map(id=>DB.files.find(f=>f.id===id)).filter(Boolean);
+  else if(type==='recent')L=recent.map(id=>DB.files.find(f=>f.id===id)).filter(Boolean);
+  else L=DB.files.filter(f=>under(f)&&(type==='all'?f.type!=='other':f.type===type));
+  if(q){const w=norm(q).split(' ');L=L.filter(f=>w.every(x=>f.k.includes(x)))}
+  const s=$('sort').value;
+  if(type!=='recent'&&type!=='fav'){
+    if(s==='name')L=L.slice().sort((a,b)=>a.path.join('/').localeCompare(b.path.join('/'),'he',{numeric:true})||a.t.localeCompare(b.t,'he',{numeric:true}));
+    else L=L.slice().sort((a,b)=>(s==='new'?-1:1)*(a.modified<b.modified?-1:a.modified>b.modified?1:0));
+  }
+  return L;
+}
+
+function render(){
+  const n=DB.files.filter(f=>f.type!=='other').length;
+  $('stat').textContent=n?n.toLocaleString('he-IL')+' שיעורים · עודכן '+new Date(DB.updated).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'טוען…';
+  const cr=['<button data-i="0">כל השיעורים</button>'].concat(path.map((p,i)=>'<span>›</span><button data-i="'+(i+1)+'">'+esc(p)+'</button>'));
+  $('crumbs').innerHTML=(type==='fav'||type==='recent')?'':cr.join('');
+  const subs={};
+  if(type!=='fav'&&type!=='recent'&&!q)DB.files.forEach(f=>{if(under(f)&&f.path.length>path.length&&f.type!=='other'){const k=f.path[path.length];subs[k]=(subs[k]||0)+1}});
+  $('cats').innerHTML=Object.keys(subs).sort((a,b)=>a.localeCompare(b,'he',{numeric:true})).map(k=>'<button class="cat" data-c="'+esc(k)+'"><b>'+esc(k)+'</b><small>'+subs[k]+' שיעורים</small></button>').join('');
+  const L=pick();
+  $('count').textContent=L.length.toLocaleString('he-IL')+' תוצאות';
+  $('list').innerHTML=L.slice(0,shown).map(row).join('');
+  $('more').hidden=L.length<=shown;
+  $('empty').hidden=!!L.length;
+}
+function row(f){
+  const p=f.type==='pdf';
+  const on=cur&&cur.id===f.id;
+  const left=pos[f.id]&&!p?' · הגעת ל־'+fmtT(pos[f.id]):'';
+  return '<li class="item'+(on?' on':'')+'" data-id="'+esc(f.id)+'">'+
+  (p?'<a class="play pdf" href="'+view(f.id)+'" target="_blank" rel="noopener" aria-label="פתיחת PDF">PDF</a>':'<button class="play" data-p aria-label="השמעה">'+(on&&!$('au').paused?ICON_PAUSE:ICON_PLAY)+'</button>')+
+  '<div class="meta"><div class="ttl">'+esc(f.t)+'</div><div class="sub">'+f.path.map((x,i)=>'<button data-go="'+i+'">'+esc(x)+'</button>').join(' › ')+(f.path.length?' · ':'')+mb(f.size)+left+'</div></div>'+
+  '<button class="star" data-s aria-label="מועדפים" aria-pressed="'+favs.includes(f.id)+'">★</button></li>';
+}
+
+/* events */
+$('q').addEventListener('input',e=>{q=e.target.value;shown=PAGE;render()});
+$('sort').addEventListener('change',()=>{shown=PAGE;render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.t;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));shown=PAGE;render()});
+$('crumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;path=path.slice(0,+b.dataset.i);shown=PAGE;render()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;path=path.concat([b.dataset.c]);shown=PAGE;render();scrollTo({top:0})});
+$('more').addEventListener('click',()=>{shown+=PAGE;render()});
+$('list').addEventListener('click',e=>{
+  const li=e.target.closest('.item');if(!li)return;const f=DB.files.find(x=>x.id===li.dataset.id);
+  if(e.target.closest('[data-p]'))return play(f);
+  if(e.target.closest('[data-s]')){favs=favs.includes(f.id)?favs.filter(x=>x!==f.id):[f.id].concat(favs);store.set('favs',favs);render();return}
+  const g=e.target.closest('[data-go]');if(g){path=f.path.slice(0,+g.dataset.go+1);q='';$('q').value='';type='all';[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='all'));shown=PAGE;render();scrollTo({top:0})}
+});
+
+/* player */
+const au=$('au');
+function play(f){
+  if(cur&&cur.id===f.id){au.paused?au.play():au.pause();return}
+  cur=f;au.src=src(f.id);
+  au.playbackRate=store.get('rate',1);
+  $('player').hidden=false;$('pT').textContent=f.t;$('pS').textContent=f.path.join(' › ');
+  $('dl').dataset.u=src(f.id);
+  const p=pos[f.id]||0;
+  au.addEventListener('loadedmetadata',()=>{if(p&&p<au.duration-10)au.currentTime=p},{once:true});
+  au.play().catch(()=>{});
+  recent=[f.id].concat(recent.filter(x=>x!==f.id)).slice(0,50);store.set('recent',recent);
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:f.t,artist:'הרב דוד טורנר',album:f.path.join(' › '),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('seekbackward',()=>au.currentTime-=15);navigator.mediaSession.setActionHandler('seekforward',()=>au.currentTime+=30)}
+  render();
+}
+let saveT=0;
+au.addEventListener('timeupdate',()=>{
+  $('cur').textContent=fmtT(au.currentTime);$('dur').textContent=fmtT(au.duration);
+  if(au.duration&&!seeking)$('seek').value=au.currentTime/au.duration*1000;
+  if(cur&&Date.now()-saveT>5000){saveT=Date.now();pos[cur.id]=au.currentTime;store.set('pos',pos)}
+});
+const ppIcon=()=>{$('pp').innerHTML=au.paused?ICON_PLAY:ICON_PAUSE;const b=document.querySelector('.item.on .play');if(b)b.innerHTML=au.paused?ICON_PLAY:ICON_PAUSE};
+au.addEventListener('play',ppIcon);au.addEventListener('pause',ppIcon);
+au.addEventListener('ended',()=>{if(cur){delete pos[cur.id];store.set('pos',pos)}});
+au.addEventListener('error',()=>{$('pS').textContent='לא ניתן להשמיע את הקובץ כרגע'});
+let seeking=false;
+$('seek').addEventListener('input',()=>{seeking=true;$('cur').textContent=fmtT($('seek').value/1000*(au.duration||0))});
+$('seek').addEventListener('change',()=>{if(au.duration)au.currentTime=$('seek').value/1000*au.duration;seeking=false});
+$('pp').addEventListener('click',()=>au.paused?au.play():au.pause());
+$('back').addEventListener('click',()=>au.currentTime=Math.max(0,au.currentTime-15));
+$('fwd').addEventListener('click',()=>au.currentTime+=30);
+const RATES=[1,1.25,1.5,1.75,2,0.75];
+$('speed').textContent=store.get('rate',1)+'×';
+$('speed').addEventListener('click',()=>{const r=RATES[(RATES.indexOf(au.playbackRate)+1)%RATES.length]||1;au.playbackRate=r;store.set('rate',r);$('speed').textContent=r+'×'});
+$('dl').addEventListener('click',()=>{if($('dl').dataset.u)location.href=$('dl').dataset.u});
+
+/* upload */
+function fillFolders(){
+  $('folder').innerHTML='<option value="">(התיקייה הראשית)</option>'+DB.folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.path.join(' › '))+'</option>').join('');
+  const cf=DB.folders.find(f=>f.path.join('/')===path.join('/'));if(cf)$('folder').value=cf.id;
+}
+$('openUp').addEventListener('click',()=>{fillFolders();$('code').value=store.get('code','');$('upMsg').textContent='';$('up').showModal()});
+$('upClose').addEventListener('click',()=>$('up').close());
+const b64=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+function post(body,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',API);x.setRequestHeader('Content-Type','text/plain;charset=utf-8');x.upload.onprogress=e=>e.lengthComputable&&onp&&onp(e.loaded/e.total);x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){no(new Error('תשובה לא צפויה מהשרת'))}};x.onerror=()=>no(new Error('שגיאת רשת'));x.send(JSON.stringify(body))})}
+$('upForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const files=[...$('file').files],msg=$('upMsg'),pr=$('prog');
+  if(files.some(f=>f.size>35*1048576)){msg.textContent='יש קובץ גדול מ־35MB. צריך לכווץ אותו או להעלות ישירות לדרייב.';return}
+  store.set('code',$('code').value);
+  $('upGo').disabled=true;pr.hidden=false;
+  try{
+    const chk=await post({action:'checkCode',code:$('code').value});
+    if(!chk.ok)throw new Error(chk.error);
+    for(let i=0;i<files.length;i++){
+      const f=files[i];msg.textContent='מעלה '+(i+1)+' מתוך '+files.length+': '+f.name;pr.value=0;
+      const r=await post({code:$('code').value,folderId:$('folder').value,newFolder:$('newf').value.trim(),fileName:f.name,mime:f.type,data:await b64(f)},p=>pr.value=p*100);
+      if(!r.ok)throw new Error(r.error);
+    }
+    msg.textContent='הועלה בהצלחה ✓ הרשימה מתעדכנת…';$('file').value='';$('newf').value='';
+    load();
+  }catch(err){msg.textContent='שגיאה: '+err.message}
+  finally{$('upGo').disabled=false;pr.hidden=true}
+});
+
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
