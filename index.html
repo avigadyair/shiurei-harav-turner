@@ -168,6 +168,7 @@ const ICON_PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/
 let DB={files:[],folders:[]},path=[],type='all',shown=PAGE,q='',cur=null;
 let favs=store.get('favs',[]),recent=store.get('recent',[]),pos=store.get('pos',{});
 
+const dq=s=>String(s).replace(/''/g,'"');
 const title=f=>f.name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/^הרב דוד טורנר[\s,\-–]*/,'').replace(/_|''/g,'"');
 const fmtT=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const mb=b=>b?(b/1048576).toFixed(b<1048576*10?1:0)+'MB':'';
@@ -203,11 +204,11 @@ function pick(){
 function render(){
   const n=DB.files.filter(f=>f.type!=='other').length;
   $('stat').textContent=n?n.toLocaleString('he-IL')+' שיעורים · עודכן '+new Date(DB.updated).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'טוען…';
-  const cr=['<button data-i="0">כל השיעורים</button>'].concat(path.map((p,i)=>'<span>›</span><button data-i="'+(i+1)+'">'+esc(p)+'</button>'));
+  const cr=['<button data-i="0">כל השיעורים</button>'].concat(path.map((p,i)=>'<span>›</span><button data-i="'+(i+1)+'">'+esc(dq(p))+'</button>'));
   $('crumbs').innerHTML=(type==='fav'||type==='recent')?'':cr.join('');
   const subs={};
   if(type!=='fav'&&type!=='recent'&&!q)DB.files.forEach(f=>{if(under(f)&&f.path.length>path.length&&f.type!=='other'){const k=f.path[path.length];subs[k]=(subs[k]||0)+1}});
-  $('cats').innerHTML=Object.keys(subs).sort((a,b)=>a.localeCompare(b,'he',{numeric:true})).map(k=>'<button class="cat" data-c="'+esc(k)+'"><b>'+esc(k)+'</b><small>'+subs[k]+' שיעורים</small></button>').join('');
+  $('cats').innerHTML=Object.keys(subs).sort((a,b)=>a.localeCompare(b,'he',{numeric:true})).map(k=>'<button class="cat" data-c="'+esc(k)+'"><b>'+esc(dq(k))+'</b><small>'+subs[k]+' שיעורים</small></button>').join('');
   const L=pick();
   $('count').textContent=L.length.toLocaleString('he-IL')+' תוצאות';
   $('list').innerHTML=L.slice(0,shown).map(row).join('');
@@ -220,7 +221,7 @@ function row(f){
   const left=pos[f.id]&&!p?' · הגעת ל־'+fmtT(pos[f.id]):'';
   return '<li class="item'+(on?' on':'')+'" data-id="'+esc(f.id)+'">'+
   (p?'<a class="play pdf" href="'+view(f.id)+'" target="_blank" rel="noopener" aria-label="פתיחת PDF">PDF</a>':'<button class="play" data-p aria-label="השמעה">'+(on&&!$('au').paused?ICON_PAUSE:ICON_PLAY)+'</button>')+
-  '<div class="meta"><div class="ttl">'+esc(f.t)+'</div><div class="sub">'+f.path.map((x,i)=>'<button data-go="'+i+'">'+esc(x)+'</button>').join(' › ')+(f.path.length?' · ':'')+mb(f.size)+left+'</div></div>'+
+  '<div class="meta"><div class="ttl">'+esc(f.t)+'</div><div class="sub">'+f.path.map((x,i)=>'<button data-go="'+i+'">'+esc(dq(x))+'</button>').join(' › ')+(f.path.length?' · ':'')+mb(f.size)+left+'</div></div>'+
   '<button class="star" data-s aria-label="מועדפים" aria-pressed="'+favs.includes(f.id)+'">★</button></li>';
 }
 
@@ -244,7 +245,7 @@ function play(f){
   if(cur&&cur.id===f.id){au.paused?au.play():au.pause();return}
   cur=f;au.src=src(f.id);
   au.playbackRate=store.get('rate',1);
-  $('player').hidden=false;$('pT').textContent=f.t;$('pS').textContent=f.path.join(' › ');
+  $('player').hidden=false;$('pT').textContent=f.t;$('pS').textContent=dq(f.path.join(' › '));
   $('dl').dataset.u=src(f.id);
   const p=pos[f.id]||0;
   au.addEventListener('loadedmetadata',()=>{if(p&&p<au.duration-10)au.currentTime=p},{once:true});
@@ -277,7 +278,7 @@ $('dl').addEventListener('click',()=>{if($('dl').dataset.u)location.href=$('dl')
 
 /* upload */
 function fillFolders(){
-  $('folder').innerHTML='<option value="">(התיקייה הראשית)</option>'+DB.folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.path.join(' › '))+'</option>').join('');
+  $('folder').innerHTML='<option value="">(התיקייה הראשית)</option>'+DB.folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(dq(f.path.join(' › ')))+'</option>').join('');
   const cf=DB.folders.find(f=>f.path.join('/')===path.join('/'));if(cf)$('folder').value=cf.id;
 }
 $('openUp').addEventListener('click',()=>{fillFolders();$('code').value=store.get('code','');$('upMsg').textContent='';$('up').showModal()});
