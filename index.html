@@ -237,6 +237,7 @@ function expand(qn){
 }
 function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 function wscore(w,o,fuzzy){ // o: {k,tk,kl,tok}
+  if(w.length<=2){const hit=o.tok.some(t=>t===w||(t.length===w.length+1&&/^[והבכלמש]/.test(t)&&t.slice(1)===w));return hit?(o.tk&&o.tk.split(' ').includes(w)?3:2):0}
   if(o.k.includes(w))return o.tk&&o.tk.includes(w)?3:2;
   if(w.length>3){const w2=w.replace(/^[והבכלמש]{1,2}/,'');if(w2.length>=3&&w2!==w&&o.k.includes(w2))return o.tk&&o.tk.includes(w2)?2.5:1.5}
   const wl=loose(w);if(wl.length>=3&&o.kl.includes(wl))return 1;
