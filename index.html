@@ -31,7 +31,7 @@ button{cursor:pointer}
 <style>
 header{background:var(--main);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font:400 clamp(28px,6vw,46px)/1.1 "Suez One","Frank Ruhl Libre",serif;margin:0;flex:1}
+h1{font:400 clamp(24px,6vw,46px)/1.1 "Suez One","Frank Ruhl Libre",serif;margin:0;flex:1}
 .logo{width:clamp(56px,12vw,84px);height:auto;flex:none;border-radius:50%}
 .stat{color:#c8d6e8;font-size:14px;margin:6px 0 14px}
 .upbtn{background:var(--acc);color:#1b1407;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
@@ -70,7 +70,10 @@ h1{font:400 clamp(28px,6vw,46px)/1.1 "Suez One","Frank Ruhl Libre",serif;margin:
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:var(--mute);font-size:14px;flex-wrap:wrap}
 .bar select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-@media(min-width:900px){.layout{grid-template-columns:270px minmax(0,1fr)}}
+@media(min-width:900px){.layout{grid-template-columns:290px minmax(0,1fr);max-width:none;padding-inline-start:0;gap:28px}
+#side{background:var(--soft);border-inline-end:1px solid var(--line);padding-inline:16px 10px}
+.layout>main{max-width:1100px;width:100%}
+header .wrap{max-width:none;padding-inline:20px 28px}}
 #side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:16px 0 140px}
 #side h2{font:700 22px/1.1 "Frank Ruhl Libre",serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
 #side .x{display:none;background:none;border:0;font-size:26px;width:44px;height:44px}
