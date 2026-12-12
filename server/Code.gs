@@ -9,6 +9,12 @@ const INDEX_FILE_NAME = 'shiurim-app-index.json';
 /* ---------- בניית האינדקס ---------- */
 
 function buildIndex() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(60000);
+  try { return buildIndexLocked_(); } finally { lock.releaseLock(); }
+}
+
+function buildIndexLocked_() {
   const root = DriveApp.getFolderById(ROOT_ID);
   const files = [];
   const folders = [];
@@ -27,8 +33,22 @@ function walk_(folder, path, files, folders) {
   const fit = folder.getFiles();
   while (fit.hasNext()) {
     const f = fit.next();
+    if (f.isTrashed()) continue; // קבצים בפח לא מופיעים באתר
+    files.push(fileEntry_(f, path, folder.getId()));
+  }
+  const dit = folder.getFolders();
+  while (dit.hasNext()) {
+    const d = dit.next();
+    if (d.isTrashed()) continue;
+    const p = path.concat([d.getName()]);
+    folders.push({ id: d.getId(), path: p });
+    walk_(d, p, files, folders);
+  }
+}
+
+function fileEntry_(f, path, folderId) {
     const mime = f.getMimeType();
-    files.push({
+    return {
       id: f.getId(),
       name: f.getName(),
       mime: mime,
@@ -37,18 +57,44 @@ function walk_(folder, path, files, folders) {
           : mime === 'application/pdf' ? 'pdf' : 'other',
       size: f.getSize(),
       path: path,
-      folderId: folder.getId(),
+      folderId: folderId,
       created: f.getDateCreated().toISOString(),
       modified: f.getLastUpdated().toISOString()
-    });
+    };
+}
+
+// אחרי העלאה: מוסיפים את הקובץ לאינדקס הקיים, בלי לסרוק את כל התיקייה מחדש.
+function addToIndex_(file, folder) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    let index;
+    try { index = JSON.parse(readIndex_()); } catch (e) { return buildIndexLocked_(); }
+    const path = folderPath_(folder);
+    if (path === null) return buildIndexLocked_();
+    if (folder.getId() !== ROOT_ID && !index.folders.some(function (x) { return x.id === folder.getId(); })) {
+      index.folders.push({ id: folder.getId(), path: path });
+    }
+    index.files = index.files.filter(function (x) { return x.id !== file.getId(); });
+    index.files.push(fileEntry_(file, path, folder.getId()));
+    index.count = index.files.length;
+    index.updated = new Date().toISOString();
+    saveIndex_(JSON.stringify(index));
+  } finally { lock.releaseLock(); }
+}
+
+// הנתיב של תיקייה מתחת לתיקייה הראשית, או null אם היא מחוץ לה
+function folderPath_(folder) {
+  const names = [];
+  let f = folder;
+  for (let i = 0; i < 20; i++) {
+    if (f.getId() === ROOT_ID) return names.reverse();
+    names.push(f.getName());
+    const parents = f.getParents();
+    if (!parents.hasNext()) return null;
+    f = parents.next();
   }
-  const dit = folder.getFolders();
-  while (dit.hasNext()) {
-    const d = dit.next();
-    const p = path.concat([d.getName()]);
-    folders.push({ id: d.getId(), path: p });
-    walk_(d, p, files, folders);
-  }
+  return null;
 }
 
 function saveIndex_(json) {
@@ -64,7 +110,7 @@ function saveIndex_(json) {
 function readIndex_() {
   const cache = CacheService.getScriptCache();
   const id = PropertiesService.getScriptProperties().getProperty('INDEX_FILE_ID');
-  if (!id) { buildIndex(); return readIndex_(); }
+  if (!id) { buildIndexLocked_(); return readIndex_(); }
   return DriveApp.getFileById(id).getBlob().getDataAsString();
 }
 
@@ -102,7 +148,7 @@ function doPost(e) {
     const blob = Utilities.newBlob(bytes, req.mime || 'application/octet-stream', req.fileName);
     const file = folder.createFile(blob);
     file.setDescription('הועלה דרך האפליקציה ע"י ' + uploader);
-    buildIndex();
+    addToIndex_(file, folder);
     return json_({ ok: true, id: file.getId() });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -110,10 +156,17 @@ function doPost(e) {
 }
 
 function checkCode_(code) {
-  if (!code) return null;
+  if (!code || typeof code !== 'string') return null;
+  // הגבלת ניסיונות: אחרי 30 קודים שגויים ב-10 דקות, נחסם לעשר דקות
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('code-fails') || 0);
+  if (fails >= 30) return null;
   const raw = PropertiesService.getScriptProperties().getProperty('UPLOAD_CODES') || '{}';
   const codes = JSON.parse(raw); // { "קוד": "שם המעלה" }
-  return codes[code] || null;
+  // רק מפתחות שהוגדרו באמת (לא "constructor" וכדומה)
+  const name = Object.prototype.hasOwnProperty.call(codes, code) && typeof codes[code] === 'string' ? codes[code] : null;
+  if (!name) cache.put('code-fails', String(fails + 1), 600);
+  return name;
 }
 
 function isInsideRoot_(folder) {

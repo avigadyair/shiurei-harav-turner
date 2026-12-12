@@ -251,7 +251,8 @@ function play(f){
   $('player').hidden=false;$('pT').textContent=f.t;$('pS').textContent=dq(f.path.join(' › '));
   $('dl').dataset.u=dlu(f.id);
   const p=pos[f.id]||0;
-  au.addEventListener('loadedmetadata',()=>{if(p&&p<au.duration-10)au.currentTime=p},{once:true});
+  // ממשיכים מאיפה שעצרו, רק אם עדיין מושמע אותו שיעור
+  au.addEventListener('loadedmetadata',()=>{if(cur===f&&p&&p<au.duration-10)au.currentTime=p},{once:true});
   au.play().catch(()=>{});
   recent=[f.id].concat(recent.filter(x=>x!==f.id)).slice(0,50);store.set('recent',recent);
   if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:f.t,artist:'הרב דוד טורנר',album:f.path.join(' › '),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
@@ -262,12 +263,20 @@ let saveT=0;
 au.addEventListener('timeupdate',()=>{
   $('cur').textContent=fmtT(au.currentTime);$('dur').textContent=fmtT(au.duration);
   if(au.duration&&!seeking)$('seek').value=au.currentTime/au.duration*1000;
-  if(cur&&Date.now()-saveT>5000){saveT=Date.now();pos[cur.id]=au.currentTime;store.set('pos',pos)}
+  if(cur&&Date.now()-saveT>5000)savePos();
 });
+// שומרים את המקום גם בעצירה ובסגירת האפליקציה, לא רק כל 5 שניות
+function savePos(){if(!cur||!au.currentTime||au.ended)return;saveT=Date.now();pos[cur.id]=au.currentTime;store.set('pos',pos)}
+au.addEventListener('pause',savePos);
+addEventListener('pagehide',savePos);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 const ppIcon=()=>{$('pp').innerHTML=au.paused?ICON_PLAY:ICON_PAUSE;const b=document.querySelector('.item.on .play');if(b)b.innerHTML=au.paused?ICON_PLAY:ICON_PAUSE};
 au.addEventListener('play',ppIcon);au.addEventListener('pause',ppIcon);
 au.addEventListener('ended',()=>{if(cur){delete pos[cur.id];store.set('pos',pos)}});
-au.addEventListener('error',()=>{$('pS').textContent='לא ניתן להשמיע את הקובץ כרגע'});
+au.addEventListener('error',()=>{
+  if(!cur)return;
+  $('pS').innerHTML='לא ניתן להשמיע את הקובץ כרגע. <a href="'+view(cur.id)+'" target="_blank" rel="noopener" style="color:inherit">לפתוח בגוגל דרייב</a>';
+});
 let seeking=false;
 $('seek').addEventListener('input',()=>{seeking=true;$('cur').textContent=fmtT($('seek').value/1000*(au.duration||0))});
 $('seek').addEventListener('change',()=>{if(au.duration)au.currentTime=$('seek').value/1000*au.duration;seeking=false});
