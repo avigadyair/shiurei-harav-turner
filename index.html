@@ -67,6 +67,7 @@ h1{font:400 clamp(24px,6vw,46px)/1.1 "Suez One","Frank Ruhl Libre",serif;margin:
 .cat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:start;min-height:64px;display:flex;flex-direction:column;justify-content:space-between}
 .cat b{font-size:16px;line-height:1.25}
 .cat small{color:var(--mute)}
+.fhd{grid-column:1/-1;font-weight:700;color:var(--mute);font-size:14px;margin-top:4px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:var(--mute);font-size:14px;flex-wrap:wrap}
 .bar select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -207,8 +208,8 @@ const dlu=id=>'https://drive.google.com/uc?export=download&id='+encodeURICompone
 const view=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
 
 function prep(db){
-  setTimeout(()=>{buildTree();TREE.n_all=db.files.filter(f=>f.type!=='other').length;renderTree()},0);
-  db.files.forEach(f=>{f.t=title(f);f.k=norm(f.t+' '+f.path.join(' '))});
+  setTimeout(()=>{buildTree();buildFolders();TREE.n_all=db.files.filter(f=>f.type!=='other').length;renderTree()},0);
+  db.files.forEach(f=>{f.t=title(f);f.tk=base(f.t);f.k=base(f.t+' '+f.path.join(' '));f.kl=loose(f.k);f.tok=[...new Set(f.k.split(' '))]});
   db.folders.sort((a,b)=>a.path.join('/').localeCompare(b.path.join('/'),'he'));
   return db;
 }
@@ -219,15 +220,55 @@ function load(){
 }
 
 function under(f){for(let i=0;i<path.length;i++)if(f.path[i]!==path[i])return false;return true}
+/* ---------- חיפוש חכם ---------- */
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const base=s=>norm(s).replace(/[ךםןףץ]/g,c=>FIN[c]);
+const loose=s=>s.replace(/[וי]/g,'');
+const SYN=[['ארצ ישראל','אי','ארצנו'],['הרב צבי יהודה','רציה','הרציה','הרב צבי יהודה קוק'],['הרב קוק','ראיה','הראיה','הרב אברהם יצחק הכהנ קוק'],
+['ראש השנה','רה'],['יומ כיפור','יומ הכיפורימ','יוכ','יוהכ','כיפור'],['תשעה באב','תב'],['לג בעומר','לג'],['ספירת העומר','ספירה','העומר'],
+['בבא מציעא','במ'],['בבא קמא','בק'],['בבא בתרא','בב'],['מורה נבוכימ','מונ','מורה'],['מהרל','המהרל','מהרל מפראג'],['אורות הקודש','אוהק'],
+['עולת ראיה','עולת הראיה'],['שמונה קבצימ','שמונה קבצימ'],['חבד','חסידות חבד','אדמור הזקנ'],['ברסלב','רבי נחמנ','רבינו נחמנ','ליקוטי מוהרנ'],
+['שבועות','מתנ תורה','חג השבועות'],['סוכות','חג הסוכות','שמחת תורה'],['פסח','חג הפסח','ליל הסדר','הגדה'],['פורימ','מגילת אסתר'],['חנוכה','נרות חנוכה'],
+['תפילה','תפילות'],['מידות','תיקונ המידות'],['תנכ','תורה נביאימ כתובימ'],['כוזרי','הכוזרי'],['גמרא','תלמוד','סוגיה','סוגיות']].map(g=>g.map(base));
+function expand(qn){
+  const out=new Set([qn]);
+  SYN.forEach(g=>g.forEach(m=>{const re=new RegExp('(^| )'+m.replace(/ /g,' ')+'( |$)');if(re.test(qn))g.forEach(o=>{if(o!==m&&out.size<10)out.add(qn.replace(re,'$1'+o+'$2').trim())})}));
+  return [...out];
+}
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function wscore(w,o,fuzzy){ // o: {k,tk,kl,tok}
+  if(o.k.includes(w))return o.tk&&o.tk.includes(w)?3:2;
+  if(w.length>3){const w2=w.replace(/^[והבכלמש]{1,2}/,'');if(w2.length>=3&&w2!==w&&o.k.includes(w2))return o.tk&&o.tk.includes(w2)?2.5:1.5}
+  const wl=loose(w);if(wl.length>=3&&o.kl.includes(wl))return 1;
+  if(fuzzy&&w.length>=4&&o.tok.some(t=>lev1(t,w)))return .6;
+  return 0;
+}
+function qscore(o,alts,fuzzy){let best=0;for(const ws of alts){let s=0;for(const w of ws){const x=wscore(w,o,fuzzy);if(!x){s=0;break}s+=x}if(s>best)best=s}
+  if(best&&o.tk&&alts[0].length&&o.tk.startsWith(alts[0][0]))best+=1;return best}
+function smart(L){
+  const alts=expand(base(q)).map(a=>a.split(' ').filter(Boolean));
+  let R=[];for(const f of L){const s=qscore(f,alts,false);if(s){f._s=s;R.push(f)}}
+  if(R.length<5)for(const f of L){if(R.includes(f))continue;const s=qscore(f,alts,true);if(s){f._s=s;R.push(f)}}
+  return R;
+}
+let FOLD=[];
+function buildFolders(){FOLD=[];(function walk(n,pre){Object.keys(n.c).forEach(k=>{const p=pre.concat([k]),nm=base(k);FOLD.push({p,n:n.c[k].n,k:base(p.join(' ')),tk:nm,kl:loose(base(p.join(' '))),tok:[...new Set(base(p.join(' ')).split(' '))]});walk(n.c[k],p)})})(TREE,[])}
+function folderHits(){
+  if(!FOLD.length)return[];const alts=expand(base(q)).map(a=>a.split(' ').filter(Boolean));
+  return FOLD.map(o=>{let s=qscore(o,alts,false);
+    if(s&&!alts.some(ws=>ws.some(w=>wscore(w,{k:o.tk,kl:loose(o.tk),tok:o.tk.split(' ')},false))))s=0; // לפחות מילה אחת בשם התיקייה עצמה
+    return {o,s}}).filter(x=>x.s).sort((a,b)=>b.s-a.s||b.o.n-a.o.n).slice(0,12).map(x=>x.o);
+}
 function pick(){
   let L;
   if(type==='fav')L=favs.map(id=>DB.files.find(f=>f.id===id)).filter(Boolean);
   else if(type==='recent')L=recent.map(id=>DB.files.find(f=>f.id===id)).filter(Boolean);
   else L=DB.files.filter(f=>under(f)&&(type==='all'?f.type!=='other':f.type===type));
-  if(q){const w=norm(q).split(' ');L=L.filter(f=>w.every(x=>f.k.includes(x)))}
+  if(q.trim())L=smart(L);
   const s=$('sort').value;
   if(type!=='recent'&&type!=='fav'){
-    if(s==='name')L=L.slice().sort((a,b)=>a.path.join('/').localeCompare(b.path.join('/'),'he',{numeric:true})||a.t.localeCompare(b.t,'he',{numeric:true}));
+    if(s==='name'&&q.trim())L=L.slice().sort((a,b)=>b._s-a._s||a.t.localeCompare(b.t,'he',{numeric:true}));
+    else if(s==='name')L=L.slice().sort((a,b)=>a.path.join('/').localeCompare(b.path.join('/'),'he',{numeric:true})||a.t.localeCompare(b.t,'he',{numeric:true}));
     else L=L.slice().sort((a,b)=>(s==='new'?-1:1)*(a.modified<b.modified?-1:a.modified>b.modified?1:0));
   }
   return L;
@@ -256,7 +297,8 @@ function render(){
   $('crumbs').innerHTML=(type==='fav'||type==='recent')?'':cr.join('');
   const subs={};
   if(type!=='fav'&&type!=='recent'&&!q)DB.files.forEach(f=>{if(under(f)&&f.path.length>path.length&&f.type!=='other'){const k=f.path[path.length];subs[k]=(subs[k]||0)+1}});
-  $('cats').innerHTML=Object.keys(subs).sort((a,b)=>a.localeCompare(b,'he',{numeric:true})).map(k=>'<button class="cat" data-c="'+esc(k)+'"><b>'+esc(dq(k))+'</b><small>'+subs[k]+' שיעורים</small></button>').join('');
+  if(q.trim()&&type!=='fav'&&type!=='recent'){const fh=folderHits();$('cats').innerHTML=fh.length?'<div class="fhd">תיקיות</div>'+fh.map(o=>'<button class="cat" data-fp="'+esc(o.p.join(SEP))+'"><b>'+esc(dq(o.p[o.p.length-1]))+'</b><small>'+(o.p.length>1?esc(dq(o.p.slice(0,-1).join(' › ')))+' · ':'')+o.n+' שיעורים</small></button>').join('')+'<div class="fhd">שיעורים</div>':''}
+  else $('cats').innerHTML=Object.keys(subs).sort((a,b)=>a.localeCompare(b,'he',{numeric:true})).map(k=>'<button class="cat" data-c="'+esc(k)+'"><b>'+esc(dq(k))+'</b><small>'+subs[k]+' שיעורים</small></button>').join('');
   const L=pick();
   $('count').textContent=L.length.toLocaleString('he-IL')+' תוצאות';
   $('list').innerHTML=L.slice(0,shown).map(row).join('');
@@ -279,7 +321,7 @@ $('q').addEventListener('input',e=>{q=e.target.value;shown=PAGE;render()});
 $('sort').addEventListener('change',()=>{shown=PAGE;render()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.t;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));shown=PAGE;render()});
 $('crumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;path=path.slice(0,+b.dataset.i);shown=PAGE;render()});
-$('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;path=path.concat([b.dataset.c]);shown=PAGE;render();scrollTo({top:0})});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;if(b.dataset.fp){path=b.dataset.fp.split(SEP);q='';$('q').value=''}else path=path.concat([b.dataset.c]);shown=PAGE;render();scrollTo({top:0})});
 $('tree').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;e.preventDefault();
   path=b.dataset.tp?b.dataset.tp.split(SEP):[];q='';$('q').value='';if(type==='fav'||type==='recent'){type='all';[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='all'))}
   shown=PAGE;render();$('side').classList.remove('open');if(innerWidth<900||scrollY>300)scrollTo({top:document.querySelector('.layout').offsetTop-8})});
