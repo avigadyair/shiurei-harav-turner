@@ -1,5 +1,5 @@
 // שומר את מעטפת האתר כדי שייפתח מהר וגם בלי רשת; את רשימת השיעורים והקבצים לא שומר.
-const C = 'shell-v5';
+const C = 'shell-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-256.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
