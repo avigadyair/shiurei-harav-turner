@@ -172,7 +172,10 @@ const dq=s=>String(s).replace(/''/g,'"');
 const title=f=>f.name.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/^הרב דוד טורנר[\s,\-–]*/,'').replace(/_|''/g,'"');
 const fmtT=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const mb=b=>b?(b/1048576).toFixed(b<1048576*10?1:0)+'MB':'';
-const src=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
+// מפתח ציבורי לקריאה בלבד, מוגבל ל-Drive API ולכתובת האתר
+const KEY='AIzaSyBociU9iYwEuHmN_sekafxJUyejwU106nA';
+const src=id=>'https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&key='+KEY;
+const dlu=id=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id);
 const view=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
 
 function prep(db){
@@ -246,7 +249,7 @@ function play(f){
   cur=f;au.src=src(f.id);
   au.playbackRate=store.get('rate',1);
   $('player').hidden=false;$('pT').textContent=f.t;$('pS').textContent=dq(f.path.join(' › '));
-  $('dl').dataset.u=src(f.id);
+  $('dl').dataset.u=dlu(f.id);
   const p=pos[f.id]||0;
   au.addEventListener('loadedmetadata',()=>{if(p&&p<au.duration-10)au.currentTime=p},{once:true});
   au.play().catch(()=>{});
