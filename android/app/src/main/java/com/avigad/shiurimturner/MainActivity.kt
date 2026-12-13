@@ -138,7 +138,8 @@ class MainActivity : ComponentActivity() {
 
         Player.commands = { c -> web.evaluateJavascript("window.__shiurimCmd&&__shiurimCmd('$c')", null) }
 
-        if (savedInstanceState == null) web.loadUrl(BASE) else web.restoreState(savedInstanceState)
+        // אם אנדרואיד יצר את המסך מחדש לפני שהדף נטען, אין מה לשחזר: טוענים מחדש
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null || web.url == null) web.loadUrl(BASE)
     }
 
     private fun setupBridge() {
