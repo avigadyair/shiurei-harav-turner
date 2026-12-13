@@ -44,18 +44,23 @@ _id = 0
 def connect():
     global ws
     import websocket
-    for _ in range(30):
-        m = re.search(r'webview_devtools_remote_(\d+)', sh('adb shell cat /proc/net/unix'))
+    for i in range(30):
+        unix = sh('adb shell cat /proc/net/unix')
+        m = re.search(r'webview_devtools_remote_(\d+)', unix)
+        if i % 5 == 0:
+            print('devtools socket', m.group(0) if m else None, len(unix), flush=True)
         if m:
             sh(f'adb forward tcp:9222 localabstract:webview_devtools_remote_{m.group(1)}')
             try:
                 pages = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json'))
                 p = [x for x in pages if 'shiurei-harav-turner' in x.get('url', '')]
+                if i % 5 == 0:
+                    print('devtools pages', [(x.get('type'), x.get('url')) for x in pages], flush=True)
                 if p:
                     ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=30, suppress_origin=True)
                     return True
             except Exception as e:
-                print('devtools', e)
+                print('devtools error', repr(e), flush=True)
         time.sleep(2)
     return False
 
