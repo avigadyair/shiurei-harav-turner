@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.avigad.shiurimturner/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.avigad.shiurimturner/.MainActivity
+TotalTime: 4107
+WaitTime: 4115
+Complete
