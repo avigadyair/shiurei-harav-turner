@@ -1,0 +1,42 @@
+name: בדיקת ה-APK החתום
+
+on:
+  push:
+    branches: [apk]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify signature
+        run: |
+          mkdir -p out
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          { "$BT/zipalign" -c -p -v 4 shiurim-turner.apk | tail -1; "$BT/apksigner" verify --verbose --print-certs shiurim-turner.apk; "$BT/aapt2" dump badging shiurim-turner.apk | head -5; } > out/verify.txt 2>&1 || echo FAILED >> out/verify.txt
+          cat out/verify.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash android/test/run-test.sh out/test shiurim-turner.apk release
+      - name: Publish results to branch "android-test"
+        if: always()
+        run: |
+          mkdir -p /tmp/pub out && cp -r out/. /tmp/pub/ && cd /tmp/pub
+          git init -q -b android-test && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Signed APK test ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" android-test
