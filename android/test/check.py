@@ -34,7 +34,7 @@ def session_state():
     return int(m.group(2))  # 3 = מושמע, 2 = מושהה
 
 def audio_started():
-    uid = re.search(r'userId=(\d+)', sh(f'adb shell dumpsys package {PKG}'))
+    uid = re.search(r'(?:userId|appId)=(\d+)', sh(f'adb shell dumpsys package {PKG}'))
     d = sh('adb shell dumpsys audio')
     keep('audio', d)
     return bool(uid) and bool(re.search(rf'u/pid:{uid.group(1)}/\d+\s+state:started', d))
