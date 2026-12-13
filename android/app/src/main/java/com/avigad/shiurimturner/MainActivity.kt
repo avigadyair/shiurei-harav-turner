@@ -45,8 +45,9 @@ class MainActivity : ComponentActivity() {
   function send(){
     var a = au(); if (!a || !window.ShiurimApp) return;
     var m = navigator.mediaSession && navigator.mediaSession.metadata;
+    var t = document.getElementById('pT'), u = document.getElementById('pS');
     var s = JSON.stringify({ has: !!a.currentSrc, playing: !a.paused && !a.ended,
-      title: m ? m.title : '', sub: m ? (m.album || '') : '' });
+      title: (t && t.textContent) || (m ? m.title : ''), sub: (u && u.textContent) || (m ? (m.album || '') : '') });
     if (s !== last) { last = s; ShiurimApp.postMessage(s); }
   }
   ['play','playing','pause','ended','loadedmetadata'].forEach(function(e){ document.addEventListener(e, send, true); });

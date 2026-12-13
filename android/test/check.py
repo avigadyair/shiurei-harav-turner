@@ -15,16 +15,29 @@ def step(name, ok, **info):
     R['steps'].append(dict(name=name, ok=bool(ok), **info))
     print(('OK  ' if ok else 'FAIL'), name, info, flush=True)
 
+_n = [0]
+def keep(name, text):
+    _n[0] += 1
+    open(f'{OUT}/dump-{_n[0]:02d}-{name}.txt', 'w').write(text)
+
 def session_state():
     d = sh('adb shell dumpsys media_session')
-    i = d.find(PKG)
-    m = re.search(r'state=PlaybackState \{state=(\d+)', d[i:]) if i >= 0 else None
-    return int(m.group(1)) if m else None  # 3 = מושמע, 2 = מושהה
+    keep('media_session', d)
+    i = d.find('package=' + PKG)
+    if i < 0:
+        i = d.find(PKG)
+    if i < 0:
+        return None
+    m = re.search(r'state=PlaybackState \{state=([A-Z_]*)\(?(\d+)', d[i:])
+    if not m:
+        return None
+    return int(m.group(2))  # 3 = מושמע, 2 = מושהה
 
 def audio_started():
     uid = re.search(r'userId=(\d+)', sh(f'adb shell dumpsys package {PKG}'))
     d = sh('adb shell dumpsys audio')
-    return bool(uid) and bool(re.search(rf'u/pid:{uid.group(1)}/\d+ state:started', d))
+    keep('audio', d)
+    return bool(uid) and bool(re.search(rf'u/pid:{uid.group(1)}/\d+\s+state:started', d))
 
 def alive():
     return sh(f'adb shell pidof {PKG}').strip() != ''
@@ -78,15 +91,19 @@ def wait_js(expr, secs):
 
 def tap_play_ui():
     """בלי DevTools: מוצאים את כפתור 'השמעה' בעץ הנגישות ולוחצים עליו."""
-    for _ in range(20):
+    w, h = map(int, re.search(r'(\d+)x(\d+)', sh('adb shell wm size')).groups())
+    for _ in range(25):
         sh('adb shell uiautomator dump /sdcard/ui.xml')
         x = sh('adb shell cat /sdcard/ui.xml')
-        m = re.search(r'(?:text|content-desc)="השמעה"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
-        if m:
+        for m in re.finditer(r'(?:text|content-desc)="השמעה"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
             a, b, c, d = map(int, m.groups())
-            sh(f'adb shell input tap {(a + c) // 2} {(b + d) // 2}')
-            return True
-        time.sleep(3)
+            if b > h * 0.15 and d < h * 0.8:  # רק כפתור שנראה במסך
+                sh(f'adb shell input tap {(a + c) // 2} {(b + d) // 2}')
+                keep('ui', x)
+                return True
+        sh(f'adb shell input swipe {w // 2} {int(h * 0.75)} {w // 2} {int(h * 0.3)} 300')
+        time.sleep(2)
+    keep('ui', x)
     return False
 
 try:

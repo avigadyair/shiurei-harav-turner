@@ -17,6 +17,10 @@
 --bg:light-dark(#ffffff,#0e1a2a);--ink:light-dark(#14202e,#e8eef6);--mute:light-dark(#5b6878,#9fb0c4);
 --main:light-dark(#16365c,#16365c);--soft:light-dark(#e9f0f8,#17283d);--line:light-dark(#dfe6ee,#243850);
 --acc:light-dark(#b8862b,#d9a84a);--card:light-dark(#fff,#132235)}
+/* דפדפנים ישנים (לפני Chrome 123) לא מכירים light-dark(): אותם צבעים בדרך הישנה */
+@supports not (color:light-dark(#fff,#000)){
+:root{--bg:#ffffff;--ink:#14202e;--mute:#5b6878;--main:#16365c;--soft:#e9f0f8;--line:#dfe6ee;--acc:#b8862b;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a2a;--ink:#e8eef6;--mute:#9fb0c4;--soft:#17283d;--line:#243850;--acc:#d9a84a;--card:#132235}}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
