@@ -267,6 +267,7 @@ function pick(){
   else if(type==='recent')L=recent.map(id=>DB.files.find(f=>f.id===id)).filter(Boolean);
   else L=DB.files.filter(f=>under(f)&&(type==='all'?f.type!=='other':f.type===type));
   if(q.trim())L=smart(L);
+  {const seen=new Set();L=L.filter(f=>{const k=f.name.trim()+'|'+f.size;if(seen.has(k))return false;seen.add(k);return true})} // אותה הקלטה בשתי תיקיות – מוצגת פעם אחת
   const s=$('sort').value;
   if(type!=='recent'&&type!=='fav'){
     if(s==='name'&&q.trim())L=L.slice().sort((a,b)=>b._s-a._s||a.t.localeCompare(b.t,'he',{numeric:true}));
@@ -293,7 +294,7 @@ function treeHTML(node,pre){
 }
 function renderTree(){if(!TREE)return;$('tree').innerHTML='<li class="leaf"><button data-tp=""'+(path.length?'':' class="cur"')+'><span>כל השיעורים</span><small>'+TREE.n_all+'</small></button></li>'+treeHTML(TREE,[])}
 function render(){
-  const n=DB.files.filter(f=>f.type!=='other').length;
+  const n=new Set(DB.files.filter(f=>f.type!=='other').map(f=>f.name.trim()+'|'+f.size)).size;
   $('stat').textContent=n?n.toLocaleString('he-IL')+' שיעורים · עודכן '+new Date(DB.updated).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'טוען…';
   const cr=['<button data-i="0">כל השיעורים</button>'].concat(path.map((p,i)=>'<span>›</span><button data-i="'+(i+1)+'">'+esc(dq(p))+'</button>'));
   $('crumbs').innerHTML=(type==='fav'||type==='recent')?'':cr.join('');
