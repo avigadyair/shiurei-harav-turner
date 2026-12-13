@@ -1,0 +1,29 @@
+Verification successful
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: C=IL, O=Avigad, CN=Shiurei HaRav Turner
+V2 Signer: certificate SHA-256 digest: 5a4f3632af7c9596816c2f3f0dfdca52eff7167e5bcbc9e82e100703dc278f15
+V2 Signer: certificate SHA-1 digest: 3c021db1ad90f256284092a13a7ce8ba2a91de58
+V2 Signer: certificate MD5 digest: 98404c48487ca1801c861103a283ea6f
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 4096
+V2 Signer: public key SHA-256 digest: 67fc526e6f5bbb0c4f2af51e3900deb355b24852e5e6f21f74973dc7f5f91ead
+V2 Signer: public key SHA-1 digest: 549c5bff86c22ad7036c6b942f33253ec8a439bc
+V2 Signer: public key MD5 digest: b2d44ea57225c4a3341d34e8187e6552
+package: name='com.avigad.shiurimturner' versionCode='7' versionName='1.0.7' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+minSdkVersion:'26'
+targetSdkVersion:'34'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
