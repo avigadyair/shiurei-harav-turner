@@ -52,7 +52,7 @@ def connect():
                 pages = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json'))
                 p = [x for x in pages if 'shiurei-harav-turner' in x.get('url', '')]
                 if p:
-                    ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=30)
+                    ws = websocket.create_connection(p[0]['webSocketDebuggerUrl'], timeout=30, suppress_origin=True)
                     return True
             except Exception as e:
                 print('devtools', e)
